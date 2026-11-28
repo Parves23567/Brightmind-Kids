@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { mockProfile } from '../data/mockData';
 import { LanguageSwitch } from '../components/common/LanguageSwitch';
 import { ParentalGateModal } from '../components/common/ParentalGateModal';
+import { AITutorModal } from '../components/child/AITutorModal';
 import {
   Home,
   BookOpen,
@@ -14,13 +16,19 @@ import {
   Star,
   Flame,
   Sparkles,
+  WifiOff,
 } from 'lucide-react';
 
 export const ChildLayout: React.FC = () => {
   const { t, formatNumber } = useLanguage();
   const navigate = useNavigate();
-  const [isParentGateOpen, setIsParentGateOpen] = useState(false);
+  const isOnline = useOnlineStatus();
 
+  const [isParentGateOpen, setIsParentGateOpen] = useState(false);
+  const [isAiTutorOpen, setIsAiTutorOpen] = useState(false);
+
+  // Exact 5 Navigation Items requested:
+  // হোম, শিখি, খেলি, পুরস্কার, আমার পরিচয়
   const navItems = [
     { to: '/', label: t('home'), icon: Home },
     { to: '/learn', label: t('learn'), icon: BookOpen },
@@ -31,6 +39,14 @@ export const ChildLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-amber-50/30 flex flex-col font-sans pb-24 md:pb-8">
+      {/* Offline Alert Banner */}
+      {!isOnline && (
+        <div className="bg-rose-500 text-white px-4 py-2 text-center text-xs font-bold flex items-center justify-center gap-2">
+          <WifiOff className="w-4 h-4" />
+          <span>{t('offlineNotice')}</span>
+        </div>
+      )}
+
       {/* Top Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-amber-200 shadow-xs">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4">
@@ -52,13 +68,13 @@ export const ChildLayout: React.FC = () => {
 
           {/* Center / Right controls */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Quick Star Counter (Desktop & Tablet) */}
+            {/* Quick Star Counter */}
             <div className="hidden sm:flex items-center gap-1.5 bg-amber-100/70 border border-amber-200 px-3 py-1 rounded-full text-xs font-black text-amber-900">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
               <span>{formatNumber(mockProfile.totalStars)} {t('stars')}</span>
             </div>
 
-            {/* Streak Counter (Desktop & Tablet) */}
+            {/* Streak Counter */}
             <div className="hidden sm:flex items-center gap-1.5 bg-orange-100/70 border border-orange-200 px-3 py-1 rounded-full text-xs font-black text-orange-900">
               <Flame className="w-3.5 h-3.5 fill-orange-400 text-orange-500" />
               <span>{formatNumber(mockProfile.streakDays)} {t('streak')}</span>
@@ -71,7 +87,7 @@ export const ChildLayout: React.FC = () => {
             <button
               onClick={() => setIsParentGateOpen(true)}
               className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 rounded-2xl text-xs sm:text-sm font-black text-slate-700 transition active:scale-95 cursor-pointer shadow-xs"
-              title="Parent Mode Gate"
+              title="Parent Dashboard Gate"
             >
               <Shield className="w-4 h-4 text-slate-600" />
               <span className="hidden md:inline">{t('switchToParent')}</span>
@@ -110,6 +126,16 @@ export const ChildLayout: React.FC = () => {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <Outlet />
       </main>
+
+      {/* Floating AI Tutor Button */}
+      <button
+        onClick={() => setIsAiTutorOpen(true)}
+        className="fixed bottom-20 md:bottom-8 right-5 z-40 bg-gradient-to-tr from-amber-400 to-yellow-300 hover:from-amber-500 hover:to-yellow-400 text-amber-950 p-3.5 sm:px-4 sm:py-3 rounded-full shadow-xl border-2 border-amber-300 flex items-center gap-2 font-black transition-all transform hover:scale-105 active:scale-95 cursor-pointer animate-soft-bounce"
+        title="মিষ্টি বন্ধু এআই শিক্ষক"
+      >
+        <span className="text-2xl">🤖</span>
+        <span className="hidden sm:inline text-sm">{t('aiTutor')}</span>
+      </button>
 
       {/* Mobile & Tablet Fixed Bottom Navigation Bar */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-amber-200 shadow-lg px-2 py-1.5 safe-area-bottom">
@@ -155,6 +181,12 @@ export const ChildLayout: React.FC = () => {
           setIsParentGateOpen(false);
           navigate('/parent');
         }}
+      />
+
+      {/* AI Tutor Modal */}
+      <AITutorModal
+        isOpen={isAiTutorOpen}
+        onClose={() => setIsAiTutorOpen(false)}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../hooks/useLanguage';
 import {
@@ -8,6 +8,7 @@ import {
   mockSubjects,
   mockGames,
   mockAwards,
+  mockQuizQuestions,
 } from '../../data/mockData';
 import { GreetingBanner } from '../../components/child/GreetingBanner';
 import { DailyGoalCard } from '../../components/child/DailyGoalCard';
@@ -15,12 +16,23 @@ import { ContinueLearningCard } from '../../components/child/ContinueLearningCar
 import { SubjectCard } from '../../components/child/SubjectCard';
 import { GameCard } from '../../components/child/GameCard';
 import { RewardBadgeCard } from '../../components/child/RewardBadgeCard';
+import { SmartQuizEngine } from '../../components/common/SmartQuizEngine';
 import { Button } from '../../components/common/Button';
-import { Sparkles, Gamepad2, Trophy, ArrowRight } from 'lucide-react';
+import {
+  Sparkles,
+  Gamepad2,
+  Trophy,
+  ArrowRight,
+  Award,
+  Zap,
+} from 'lucide-react';
 
 export const HomePage: React.FC = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
+
+  const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
+  const [claimedChallenge, setClaimedChallenge] = useState(false);
 
   return (
     <div className="space-y-8 animate-fadeIn">
@@ -42,7 +54,48 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Subjects Cards: বাংলা, English, Mathematics, Science */}
+      {/* 3. Daily Special Challenge */}
+      <section className="bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 text-white rounded-3xl p-6 sm:p-7 shadow-sm border-2 border-purple-400 relative overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative z-10">
+          <div className="flex items-start gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl flex-shrink-0">
+              🎯
+            </div>
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400 text-amber-950 font-black text-xs mb-1">
+                <Zap className="w-3.5 h-3.5" />
+                <span>বোনাস চ্যালেঞ্জ</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-black">
+                {t('dailyChallengeTitle')}
+              </h3>
+              <p className="text-purple-100 text-xs sm:text-sm font-semibold mt-1 max-w-xl">
+                {t('dailyChallengeDesc')}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex-shrink-0">
+            {claimedChallenge ? (
+              <span className="inline-flex items-center gap-1.5 px-5 py-3 rounded-2xl bg-emerald-500 text-white font-black text-sm shadow">
+                অর্জিত হয়েছে! +১০ ⭐
+              </span>
+            ) : (
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => setClaimedChallenge(true)}
+                icon={<Award className="w-5 h-5 text-amber-950" />}
+                className="font-black shadow-lg"
+              >
+                {t('claimReward')}
+              </Button>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Subject Cards (NCTB + International) */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -65,7 +118,7 @@ export const HomePage: React.FC = () => {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {mockSubjects.map((subject) => (
             <SubjectCard
               key={subject.id}
@@ -76,7 +129,38 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. Fun Educational Games Section */}
+      {/* 5. Quick Smart Quiz Practice Banner */}
+      <section className="bg-amber-100/70 border-4 border-dashed border-amber-300 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-3xl bg-amber-200 flex items-center justify-center text-4xl shadow-inner">
+            📝
+          </div>
+          <div>
+            <span className="text-xs font-bold text-amber-800 bg-amber-200/80 px-2.5 py-0.5 rounded-full">
+              বুদ্ধির পরীক্ষা
+            </span>
+            <h3 className="text-xl sm:text-2xl font-black text-amber-950 mt-1">
+              আজকের মজার কুইজ অনুশীলন
+            </h3>
+            <p className="text-xs sm:text-sm font-semibold text-amber-900/80 mt-0.5">
+              বাংলা, ইংরেজি, গণিত ও বিজ্ঞানের সহজ প্রশ্নের উত্তর দাও ও ৫টি স্টার জেতো!
+            </p>
+          </div>
+        </div>
+
+        <div className="flex-shrink-0">
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => setIsQuizModalOpen(true)}
+            icon={<Sparkles className="w-5 h-5 text-amber-950" />}
+          >
+            কুইজ শুরু করো 🚀
+          </Button>
+        </div>
+      </section>
+
+      {/* 6. Fun Educational Games Section */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -100,7 +184,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {mockGames.map((game) => (
+          {mockGames.slice(0, 4).map((game) => (
             <GameCard
               key={game.id}
               game={game}
@@ -110,7 +194,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. Rewards & Badges Preview */}
+      {/* 7. Rewards & Badges Preview */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -139,6 +223,22 @@ export const HomePage: React.FC = () => {
           ))}
         </div>
       </section>
+
+      {/* Smart Quiz Engine Modal */}
+      {isQuizModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <SmartQuizEngine
+              title="দৈনিক বুদ্ধিমান কুইজ"
+              questions={mockQuizQuestions}
+              onComplete={() => {
+                // Completed
+              }}
+              onClose={() => setIsQuizModalOpen(false)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

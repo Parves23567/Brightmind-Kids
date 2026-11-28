@@ -12,7 +12,9 @@ import { ProfilePage } from '../pages/child/ProfilePage';
 
 // Parent Mode Pages
 import { ParentDashboardPage } from '../pages/parent/ParentDashboardPage';
+import { ParentRoutinePage } from '../pages/parent/ParentRoutinePage';
 import { ParentProgressPage } from '../pages/parent/ParentProgressPage';
+import { ParentCmsPage } from '../pages/parent/ParentCmsPage';
 import { ParentSettingsPage } from '../pages/parent/ParentSettingsPage';
 
 export const AppRoutes: React.FC = () => {
@@ -30,7 +32,9 @@ export const AppRoutes: React.FC = () => {
       {/* Parent Mode Routes */}
       <Route path="/parent" element={<ParentLayout />}>
         <Route index element={<ParentDashboardPage />} />
+        <Route path="routine" element={<ParentRoutinePage />} />
         <Route path="progress" element={<ParentProgressPage />} />
+        <Route path="cms" element={<ParentCmsPage />} />
         <Route path="settings" element={<ParentSettingsPage />} />
       </Route>
 

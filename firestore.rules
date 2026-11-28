@@ -1,0 +1,80 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isParent(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Public curricula, subjects and approved lessons are read-only for all
+    match /curricula/{curriculumId} {
+      allow read: if true;
+      allow write: if false; // Only admins via Cloud Functions or Admin SDK
+    }
+    
+    match /subjects/{subjectId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /chapters/{chapterId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /lessons/{lessonId} {
+      // Child can only read published/approved lessons
+      allow read: if resource.data.status == 'published' || resource.data.status == 'approved';
+      allow write: if false;
+    }
+
+    match /questions/{questionId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /games/{gameId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Parent Users & Private Child Data
+    match /users/{userId} {
+      allow read, write: if isParent(userId);
+      
+      // Children under this parent account
+      match /children/{childId} {
+        allow read, write: if isParent(userId);
+        
+        // Progress, stars and quiz attempts
+        match /progress/{progressId} {
+          allow read, write: if isParent(userId);
+        }
+        
+        match /quizAttempts/{attemptId} {
+          allow read, write: if isParent(userId);
+        }
+        
+        match /routines/{routineId} {
+          allow read, write: if isParent(userId);
+        }
+      }
+      
+      // Parent Settings & Security
+      match /settings/parentalControls {
+        allow read, write: if isParent(userId);
+      }
+    }
+    
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

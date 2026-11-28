@@ -4,7 +4,9 @@ import { useLanguage } from '../hooks/useLanguage';
 import { LanguageSwitch } from '../components/common/LanguageSwitch';
 import {
   LayoutDashboard,
+  Calendar,
   LineChart,
+  Layers,
   Settings,
   ArrowLeft,
   ShieldCheck,
@@ -17,7 +19,9 @@ export const ParentLayout: React.FC = () => {
 
   const parentNavItems = [
     { to: '/parent', label: t('parentDashboardTitle'), icon: LayoutDashboard },
+    { to: '/parent/routine', label: t('routinePlannerTitle'), icon: Calendar },
     { to: '/parent/progress', label: t('learningConsistency'), icon: LineChart },
+    { to: '/parent/cms', label: 'কনটেন্ট CMS', icon: Layers },
     { to: '/parent/settings', label: t('settingsTitle'), icon: Settings },
   ];
 
@@ -30,7 +34,7 @@ export const ParentLayout: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/')}
-              className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-2xl border border-slate-200 transition active:scale-95 flex items-center gap-1.5 font-bold text-sm"
+              className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-2xl border border-slate-200 transition active:scale-95 flex items-center gap-1.5 font-bold text-sm cursor-pointer"
               title={t('backToChild')}
             >
               <ArrowLeft className="w-4 h-4" />
@@ -43,7 +47,7 @@ export const ParentLayout: React.FC = () => {
                 {t('parentDashboardTitle')}
               </h1>
               <span className="text-xs font-semibold text-slate-400 hidden sm:block">
-                সন্তানের শিখন পর্যবেক্ষণ ও নিরাপত্তা কেন্দ্র
+                সন্তানের শিখন পর্যবেক্ষণ, রুটিন ও নিরাপত্তা নিয়ন্ত্রণ
               </span>
             </div>
           </div>
@@ -89,7 +93,7 @@ export const ParentLayout: React.FC = () => {
             <span>{t('safeEnvironmentNote')}</span>
           </div>
           <span className="hidden sm:inline bg-emerald-100/80 px-2 py-0.5 rounded-full text-[11px]">
-            এনসিটিবি শ্রেণি ১ কারিকুলাম সমন্বিত
+            এনসিটিবি শ্রেণি ১ কারিকুলাম ও আন্তর্জাতিক মানসম্পন্ন
           </span>
         </div>
       </div>

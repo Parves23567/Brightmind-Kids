@@ -1,32 +1,78 @@
-# React + TypeScript + Vite
+# BrightMind Kids (ব্রাইটমাইন্ড কিডস)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+একটি আধুনিক, নিরাপদ, আকর্ষণীয় এবং সম্পূর্ণ শিক্ষামূলক প্রগ্রেসিভ ওয়েব অ্যাপ (PWA), যা বাংলাদেশের ৭ বছর বয়সী প্রথম শ্রেণির (Class 1) শিশুদের জন্য তৈরি।
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🌟 প্রধান বৈশিষ্ট্যসমূহ
 
-## React Compiler
+1. **ভাষানীতি (Bilingual Architecture)**:
+   - অ্যাপের ডিফল্ট ভাষা **বাংলা**।
+   - সম্পূর্ণ ইউজার ইন্টারফেস এক ক্লিকেই **English** ভাষায় রূপান্তরযোগ্য।
+   - বাংলা ফন্ট: `Hind Siliguri` / `Noto Sans Bengali`। ইংরেজি ফন্ট: `Fredoka` ও `Nunito`।
+   - বাংলা সংখ্যা পদ্ধতি (০-৯) এবং ইংরেজি ডিজিট (0-9) স্বয়ংক্রিয়ভাবে পরিবর্তিত হয়।
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+2. **এনসিটিবি কারিকুলাম ও আন্তর্জাতিক দক্ষতা (Curriculum)**:
+   - **আমার বাংলা বই** (স্বরবর্ণ, ব্যঞ্জনবর্ণ, কারচিহ্ন, ধ্বনি ও ছবি দেখে শব্দ)।
+   - **English for Today** (Alphabet, Phonics, Sight Words & Conversation)।
+   - **প্রাথমিক গণিত** (১ থেকে ২০ গণনা, বাস্তব উপকরণে যোগ-বিয়োগ ও আকৃতি)।
+   - **আন্তর্জাতিক মডিউল**: বিজ্ঞান ও পরিবেশ, সাধারণ জ্ঞান, যুক্তি ও চিন্তাশক্তি, সৃজনশীল আর্ট স্টুডিও, সুন্দর জীবন দক্ষতা এবং শিশুদের কোডিং লজিক।
 
-## Expanding the Oxlint configuration
+3. **বাস্তবে খেলা যায় এমন গেমস (Playable Games)**:
+   - 🦁 **সংখ্যা সাফারি (Count Safari)**: প্রাণী গুনে সঠিক সংখ্যা নির্বাচন।
+   - 🍎 **যোগের বাগান (Addition Garden)**: গাছ থেকে ফল কুড়িয়ে সহজ যোগ।
+   - 🃏 **মেমরি কার্ড ফ্লিপ (Memory Pair Flip)**: কার্ড উল্টে ছবির জোড়া মেলানো।
+   - 🎈 **Word Balloon Pop**: ফনিক্স সাউন্ড শুনে সঠিক বর্ণের বেলুন ফাটানো।
+   - 🔺 **প্যাটার্ন খোঁজা (Pattern Quest)**: জ্যামিতিক ক্রমের পরবর্তী আকৃতি নির্ণয়।
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+4. **স্মার্ট কুইজ ইঞ্জিন (Smart Quiz Engine)**:
+   - MCQ, ছবির প্রশ্ন, সত্য/মিথ্যা ও খালি ঘর পূরণ।
+   - তাৎক্ষণিক অডিও ও ভিজ্যুয়াল ফিডব্যাক (`Web Audio API` সিন্থেসাইজার, সম্পূর্ণ অফলাইন কার্যকর)।
+   - প্রতিটি প্রশ্নের জন্য সহজ ভাষায় ব্যাখ্যা ও সহায়তা (হিন্ট)।
+   - **ভুল সংশোধন মোড (Review Mistakes)**: ভুল হওয়া প্রশ্নগুলো পুনরায় অনুশীলন করে শেখার সুযোগ।
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+5. **অভিভাবক ড্যাশবোর্ড ও সুরক্ষা (Parent Portal & Safety)**:
+   - শিশুতোষ গণিত বা পিন যাচাইকরণ গেট (`ParentalGateModal`)।
+   - সাপ্তাহিক স্ক্রিন টাইম বার চার্ট ও নিয়মিত পড়ার ধারাবাহিকতা ট্র্যাকার।
+   - **সাপ্তাহিক পড়ার রুটিন (Study Routine Planner)**: ৭ দিনের জন্য ছোট ছোট ১০-১৫ মিনিটের সেশন।
+   - **কনটেন্ট ম্যানেজমেন্ট (Admin CMS)**: খসড়া, পর্যালোচনা ও অনুমোদনের পর কেবল প্রকাশিত পাঠই শিশুর কাছে যায়।
+   - **১০০% বিজ্ঞাপনমুক্ত ও ট্র্যাকারমুক্ত পরিবেশ**: শিশুর কোনো তথ্য বাইরে শেয়ার হয় না।
+
+6. **অফলাইন ও পিডব্লিউএ (PWA Offline First)**:
+   - সার্ভিস ওয়ার্কার (`public/sw.js`) এবং ওয়েব অ্যাপ ম্যানিফেস্ট (`public/manifest.json`)।
+   - অফলাইনে থাকলে স্বয়ংক্রিয় অফলাইন অ্যালার্ট ব্যানার।
+
+---
+
+## 🚀 কীভাবে স্থানীয়ভাবে অ্যাপটি চালাবেন (How to Run Locally)
+
+### ১. ডিপেনডেন্সি ইনস্টল করুন
+```powershell
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### ২. ডেভেলপমেন্ট সার্ভার চালু করুন
+```powershell
+npm run dev
+```
+ব্রাউজারে টার্মিনালে প্রদর্শিত লিঙ্কে প্রবেশ করুন (সাধারণত `http://localhost:5173`)।
+
+### ৩. প্রোডাকশন বিল্ড তৈরি ও প্রিভিউ
+```powershell
+npm run build
+npm run preview
+```
+
+---
+
+## 📱 কীভাবে অ্যাপ হিসেবে ইন্সটল করবেন (Installation Guide)
+
+### অ্যান্ড্রয়েড ফোনে (Android Chrome):
+1. Chrome ব্রাউজারে অ্যাপটির লিঙ্ক খুলুন।
+2. উপরের ডানদিকের থ্রি-ডট (⋮) মেনুতে চাপুন।
+3. **"Install app"** বা **"Add to Home screen"** নির্বাচন করুন।
+4. আপনার ফোনের হোম স্ক্রিনে অ্যাপ আইকন চলে আসবে এবং ফুলস্ক্রিনে অ্যাপের মতো চলবে।
+
+### উইন্ডোজ ল্যাপটপ বা ডেস্কটপে (Chrome / Edge):
+1. ব্রাউজারের অ্যাড্রেস বারের ডানপাশে থাকা **"Install BrightMind Kids"** আইকনে ক্লিক করুন।
+2. ডেস্কটপ শর্টকাট থেকে যেকোনো সাধারণ উইন্ডোজ সফটওয়্যারের মতো অফলাইনেও চলবে।

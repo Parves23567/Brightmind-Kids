@@ -1,5 +1,18 @@
 export type Language = 'bn' | 'en';
 
+export type SubjectId =
+  | 'bangla'
+  | 'english'
+  | 'math'
+  | 'science'
+  | 'gk'
+  | 'logic'
+  | 'creative'
+  | 'lifeskills'
+  | 'coding';
+
+export type CurriculumCategory = 'nctb' | 'international';
+
 export interface ChildProfile {
   id: string;
   nameBn: string;
@@ -12,6 +25,7 @@ export interface ChildProfile {
   totalStars: number;
   streakDays: number;
   completedLessons: number;
+  xpPoints: number;
 }
 
 export interface DailyGoal {
@@ -22,15 +36,14 @@ export interface DailyGoal {
   starsEarnedToday: number;
 }
 
-export type SubjectId = 'bangla' | 'english' | 'math' | 'science';
-
 export interface Subject {
   id: SubjectId;
+  curriculum: CurriculumCategory;
   titleBn: string;
   titleEn: string;
   subtitleBn: string;
   subtitleEn: string;
-  color: string; // Tailwind color theme identifier
+  color: string;
   bgColor: string;
   borderColor: string;
   textColor: string;
@@ -42,9 +55,21 @@ export interface Subject {
   descriptionEn: string;
 }
 
+export interface Chapter {
+  id: string;
+  subjectId: SubjectId;
+  chapterNumber: number;
+  titleBn: string;
+  titleEn: string;
+  isNctbOfficial: boolean;
+  isSample: boolean;
+  lessons: LessonPreview[];
+}
+
 export interface LessonPreview {
   id: string;
   subjectId: SubjectId;
+  chapterId?: string;
   titleBn: string;
   titleEn: string;
   topicBn: string;
@@ -52,10 +77,49 @@ export interface LessonPreview {
   progressPercent: number;
   icon: string;
   estimatedMinutes: number;
+  explanationBn?: string;
+  explanationEn?: string;
 }
+
+export type QuestionType =
+  | 'mcq'
+  | 'true_false'
+  | 'picture_select'
+  | 'matching'
+  | 'fill_blank';
+
+export interface QuizQuestion {
+  id: string;
+  subjectId: SubjectId;
+  lessonId?: string;
+  type: QuestionType;
+  promptBn: string;
+  promptEn: string;
+  optionsBn: string[];
+  optionsEn: string[];
+  correctAnswerIndex: number;
+  hintBn: string;
+  hintEn: string;
+  explanationBn: string;
+  explanationEn: string;
+  visualEmoji?: string;
+}
+
+export interface QuizAttempt {
+  id: string;
+  quizId: string;
+  subjectId: SubjectId;
+  totalQuestions: number;
+  correctAnswers: number;
+  starsEarned: number;
+  timestamp: string;
+}
+
+export type GameCategory = 'math' | 'english' | 'logic' | 'science';
 
 export interface GameItem {
   id: string;
+  category: GameCategory;
   titleBn: string;
   titleEn: string;
   categoryBn: string;
@@ -81,6 +145,18 @@ export interface AwardItem {
   category: 'learning' | 'streak' | 'game' | 'special';
 }
 
+export interface RoutineItem {
+  id: string;
+  timeSlotBn: string;
+  timeSlotEn: string;
+  subjectId: SubjectId;
+  topicBn: string;
+  topicEn: string;
+  durationMinutes: number;
+  isCompleted: boolean;
+  dayIndex: number; // 0 to 6 (Sat to Fri)
+}
+
 export interface ParentAnalytics {
   weeklyMinutes: number[];
   days: string[];
@@ -101,4 +177,19 @@ export interface ParentSettings {
   backgroundMusic: boolean;
   dailyReminderTime: string;
   highContrast: boolean;
+  parentPin: string;
+  aiTutorApproved: boolean;
+  contentApprovalRequired: boolean;
+}
+
+export type ContentStatus = 'draft' | 'under_review' | 'approved' | 'published';
+
+export interface CmsLessonItem {
+  id: string;
+  subjectId: SubjectId;
+  titleBn: string;
+  titleEn: string;
+  curriculum: CurriculumCategory;
+  status: ContentStatus;
+  updatedAt: string;
 }
