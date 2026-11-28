@@ -1,0 +1,41 @@
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { ChildLayout } from '../layouts/ChildLayout';
+import { ParentLayout } from '../layouts/ParentLayout';
+
+// Child Mode Pages
+import { HomePage } from '../pages/child/HomePage';
+import { LearnPage } from '../pages/child/LearnPage';
+import { GamesPage } from '../pages/child/GamesPage';
+import { AwardsPage } from '../pages/child/AwardsPage';
+import { ProfilePage } from '../pages/child/ProfilePage';
+
+// Parent Mode Pages
+import { ParentDashboardPage } from '../pages/parent/ParentDashboardPage';
+import { ParentProgressPage } from '../pages/parent/ParentProgressPage';
+import { ParentSettingsPage } from '../pages/parent/ParentSettingsPage';
+
+export const AppRoutes: React.FC = () => {
+  return (
+    <Routes>
+      {/* Child Mode Routes */}
+      <Route path="/" element={<ChildLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="learn" element={<LearnPage />} />
+        <Route path="games" element={<GamesPage />} />
+        <Route path="awards" element={<AwardsPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+      </Route>
+
+      {/* Parent Mode Routes */}
+      <Route path="/parent" element={<ParentLayout />}>
+        <Route index element={<ParentDashboardPage />} />
+        <Route path="progress" element={<ParentProgressPage />} />
+        <Route path="settings" element={<ParentSettingsPage />} />
+      </Route>
+
+      {/* Fallback to Home */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+};

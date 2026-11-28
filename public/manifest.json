@@ -1,0 +1,17 @@
+{
+  "short_name": "BrightMind",
+  "name": "BrightMind Kids - ব্রাইটমাইন্ড কিডস",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#FFFBEB",
+  "theme_color": "#F59E0B",
+  "display": "standalone",
+  "orientation": "any",
+  "description": "Educational Progressive Web App for Class 1 Students in Bangladesh"
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="48" fill="#F59E0B" />
+  <circle cx="50" cy="50" r="42" fill="#FDE68A" />
+  <!-- Smiling Face -->
+  <circle cx="36" cy="42" r="5" fill="#78350F" />
+  <circle cx="64" cy="42" r="5" fill="#78350F" />
+  <path d="M 32 58 Q 50 75 68 58" fill="none" stroke="#78350F" stroke-width="5" stroke-linecap="round" />
+  <!-- Cheeks -->
+  <circle cx="28" cy="52" r="4" fill="#F43F5E" opacity="0.6" />
+  <circle cx="72" cy="52" r="4" fill="#F43F5E" opacity="0.6" />
+  <!-- Top Star -->
+  <polygon points="50,12 53,20 62,20 55,25 58,34 50,29 42,34 45,25 38,20 47,20" fill="#F59E0B" />
+</svg>

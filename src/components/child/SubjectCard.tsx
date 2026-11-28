@@ -1,0 +1,72 @@
+import React from 'react';
+import { useLanguage } from '../../hooks/useLanguage';
+import type { Subject } from '../../types';
+import { ProgressBar } from '../common/ProgressBar';
+import { BookOpen, CheckCircle } from 'lucide-react';
+
+interface SubjectCardProps {
+  subject: Subject;
+  onClick: () => void;
+}
+
+export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, onClick }) => {
+  const { language, t, formatNumber } = useLanguage();
+
+  const title = language === 'bn' ? subject.titleBn : subject.titleEn;
+  const subtitle = language === 'bn' ? subject.subtitleBn : subject.subtitleEn;
+  const progressPercent = Math.round((subject.completedCount / subject.lessonsCount) * 100);
+
+  return (
+    <div
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      className={`relative overflow-hidden bg-white rounded-3xl p-5 border-2 ${subject.borderColor} shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col justify-between select-none active:scale-98`}
+    >
+      <div>
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="w-14 h-14 rounded-2xl bg-amber-50/80 border border-slate-100 flex items-center justify-center text-3xl shadow-sm">
+            {subject.icon}
+          </div>
+          <span className={`text-xs font-black px-2.5 py-1 rounded-full ${subject.bgColor} ${subject.textColor}`}>
+            {formatNumber(subject.completedCount)}/{formatNumber(subject.lessonsCount)} {t('completed')}
+          </span>
+        </div>
+
+        <h3 className="text-xl font-black text-slate-800 mb-1">
+          {title}
+        </h3>
+        <p className="text-xs font-semibold text-slate-500 line-clamp-2 min-h-[32px]">
+          {subtitle}
+        </p>
+      </div>
+
+      <div className="mt-4 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5">
+          <span className="flex items-center gap-1">
+            <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+            <span>অগ্রগতি</span>
+          </span>
+          <span>{formatNumber(progressPercent)}%</span>
+        </div>
+        <ProgressBar
+          value={progressPercent}
+          color={subject.color === 'emerald' ? 'emerald' : subject.color === 'sky' ? 'sky' : subject.color === 'purple' ? 'purple' : 'amber'}
+          height="sm"
+        />
+      </div>
+
+      {progressPercent === 100 && (
+        <div className="absolute top-3 right-3 text-emerald-500">
+          <CheckCircle className="w-5 h-5 fill-emerald-100" />
+        </div>
+      )}
+    </div>
+  );
+};
