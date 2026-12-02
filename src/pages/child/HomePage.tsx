@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useCurriculum } from '../../hooks/useCurriculum';
 import {
   mockProfile,
   mockDailyGoal,
   mockContinueLesson,
-  mockSubjects,
   mockGames,
   mockAwards,
   mockQuizQuestions,
@@ -30,15 +30,28 @@ import {
 export const HomePage: React.FC = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const {
+    getPublishedSubjects,
+    getLessonsBySubject,
+    completedLessonIds,
+    earnedStars,
+  } = useCurriculum();
 
   const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
   const [claimedChallenge, setClaimedChallenge] = useState(false);
 
+  const publishedSubjects = getPublishedSubjects();
+  const liveProfile = {
+    ...mockProfile,
+    totalStars: earnedStars,
+    completedLessons: completedLessonIds.length,
+  };
+
   return (
     <div className="space-y-8 animate-fadeIn">
-      {/* 1. Greeting Banner with Child Name & Stats */}
+      {/* 1. Greeting Banner with Child Name & Live Stars */}
       <section>
-        <GreetingBanner profile={mockProfile} />
+        <GreetingBanner profile={liveProfile} />
       </section>
 
       {/* 2. Today's Learning Goal & Continue Learning Row */}
@@ -49,7 +62,9 @@ export const HomePage: React.FC = () => {
         <div className="lg:col-span-7 flex flex-col justify-center">
           <ContinueLearningCard
             lesson={mockContinueLesson}
-            onContinue={() => navigate('/learn')}
+            onContinue={() =>
+              navigate('/learn/subject/bangla/lesson/lesson_bangla_vowels_1')
+            }
           />
         </div>
       </section>
@@ -95,7 +110,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. Subject Cards (NCTB + International) */}
+      {/* 4. All 12 Virtual Learning Subjects */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -118,14 +133,23 @@ export const HomePage: React.FC = () => {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {mockSubjects.map((subject) => (
-            <SubjectCard
-              key={subject.id}
-              subject={subject}
-              onClick={() => navigate('/learn')}
-            />
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {publishedSubjects.map((subject) => {
+            const subLessons = getLessonsBySubject(subject.id);
+            const doneCount = subLessons.filter((l) =>
+              completedLessonIds.includes(l.id)
+            ).length;
+
+            return (
+              <SubjectCard
+                key={subject.id}
+                subject={subject}
+                lessonsCount={subLessons.length}
+                completedCount={doneCount}
+                onClick={() => navigate(`/learn/subject/${subject.id}`)}
+              />
+            );
+          })}
         </div>
       </section>
 
@@ -143,7 +167,7 @@ export const HomePage: React.FC = () => {
               আজকের মজার কুইজ অনুশীলন
             </h3>
             <p className="text-xs sm:text-sm font-semibold text-amber-900/80 mt-0.5">
-              বাংলা, ইংরেজি, গণিত ও বিজ্ঞানের সহজ প্রশ্নের উত্তর দাও ও ৫টি স্টার জেতো!
+              বাংলা, ইংরেজি, গণিত, ইসলাম শিক্ষা ও বিজ্ঞানের সহজ প্রশ্নের উত্তর দাও!
             </p>
           </div>
         </div>
@@ -230,10 +254,8 @@ export const HomePage: React.FC = () => {
           <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <SmartQuizEngine
               title="দৈনিক বুদ্ধিমান কুইজ"
-              questions={mockQuizQuestions}
-              onComplete={() => {
-                // Completed
-              }}
+              questions={mockQuizQuestions.slice(0, 6)}
+              onComplete={() => {}}
               onClose={() => setIsQuizModalOpen(false)}
             />
           </div>

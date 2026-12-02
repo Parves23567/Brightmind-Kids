@@ -6,6 +6,7 @@ import { ParentLayout } from '../layouts/ParentLayout';
 // Child Mode Pages
 import { HomePage } from '../pages/child/HomePage';
 import { LearnPage } from '../pages/child/LearnPage';
+import { SubjectDetailPage } from '../pages/child/SubjectDetailPage';
 import { GamesPage } from '../pages/child/GamesPage';
 import { AwardsPage } from '../pages/child/AwardsPage';
 import { ProfilePage } from '../pages/child/ProfilePage';
@@ -24,6 +25,8 @@ export const AppRoutes: React.FC = () => {
       <Route path="/" element={<ChildLayout />}>
         <Route index element={<HomePage />} />
         <Route path="learn" element={<LearnPage />} />
+        <Route path="learn/subject/:subjectId" element={<SubjectDetailPage />} />
+        <Route path="learn/subject/:subjectId/lesson/:lessonId" element={<SubjectDetailPage />} />
         <Route path="games" element={<GamesPage />} />
         <Route path="awards" element={<AwardsPage />} />
         <Route path="profile" element={<ProfilePage />} />

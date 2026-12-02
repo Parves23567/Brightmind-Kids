@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { useCurriculum } from '../hooks/useCurriculum';
 import { mockProfile } from '../data/mockData';
 import { LanguageSwitch } from '../components/common/LanguageSwitch';
 import { ParentalGateModal } from '../components/common/ParentalGateModal';
@@ -23,6 +24,7 @@ export const ChildLayout: React.FC = () => {
   const { t, formatNumber } = useLanguage();
   const navigate = useNavigate();
   const isOnline = useOnlineStatus();
+  const { earnedStars, pendingSyncCount } = useCurriculum();
 
   const [isParentGateOpen, setIsParentGateOpen] = useState(false);
   const [isAiTutorOpen, setIsAiTutorOpen] = useState(false);
@@ -71,7 +73,12 @@ export const ChildLayout: React.FC = () => {
             {/* Quick Star Counter */}
             <div className="hidden sm:flex items-center gap-1.5 bg-amber-100/70 border border-amber-200 px-3 py-1 rounded-full text-xs font-black text-amber-900">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-              <span>{formatNumber(mockProfile.totalStars)} {t('stars')}</span>
+              <span>{formatNumber(earnedStars)} {t('stars')}</span>
+              {pendingSyncCount > 0 && (
+                <span className="text-[10px] text-amber-700" title={t('syncPendingNotice')}>
+                  • ⏳
+                </span>
+              )}
             </div>
 
             {/* Streak Counter */}
