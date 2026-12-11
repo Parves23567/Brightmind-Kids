@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useCurriculum } from '../../hooks/useCurriculum';
-import { mockQuizQuestions } from '../../data/mockData';
 import type { CurriculumCategory } from '../../types';
 import { ProgressBar } from '../../components/common/ProgressBar';
 import { Button } from '../../components/common/Button';
@@ -18,6 +17,7 @@ export const LearnPage: React.FC = () => {
   const { language, t, formatNumber } = useLanguage();
   const navigate = useNavigate();
   const {
+    lessons,
     getPublishedSubjects,
     getChaptersBySubject,
     getLessonsBySubject,
@@ -230,7 +230,7 @@ export const LearnPage: React.FC = () => {
           <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <SmartQuizEngine
               title="বিষয়ভিত্তিক জ্ঞান যাচাই কুইজ"
-              questions={mockQuizQuestions.slice(0, 5)}
+              questions={lessons.flatMap((l) => l.quizQuestions).slice(0, 6)}
               onComplete={() => {}}
               onClose={() => setIsQuizOpen(false)}
             />

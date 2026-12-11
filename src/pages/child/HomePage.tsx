@@ -8,7 +8,6 @@ import {
   mockContinueLesson,
   mockGames,
   mockAwards,
-  mockQuizQuestions,
 } from '../../data/mockData';
 import { GreetingBanner } from '../../components/child/GreetingBanner';
 import { DailyGoalCard } from '../../components/child/DailyGoalCard';
@@ -31,6 +30,7 @@ export const HomePage: React.FC = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const {
+    lessons,
     getPublishedSubjects,
     getLessonsBySubject,
     completedLessonIds,
@@ -254,7 +254,7 @@ export const HomePage: React.FC = () => {
           <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <SmartQuizEngine
               title="দৈনিক বুদ্ধিমান কুইজ"
-              questions={mockQuizQuestions.slice(0, 6)}
+              questions={lessons.flatMap((l) => l.quizQuestions).slice(0, 6)}
               onComplete={() => {}}
               onClose={() => setIsQuizModalOpen(false)}
             />

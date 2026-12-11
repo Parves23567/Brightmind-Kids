@@ -10,7 +10,7 @@ import type {
 } from '../../types';
 import { VirtualLessonViewer } from '../child/VirtualLessonViewer';
 import { Button } from '../common/Button';
-import { Eye, Edit3, Save, X, Plus, Trash2 } from 'lucide-react';
+import { Eye, Edit3, Save, X, Plus, Trash2, Upload } from 'lucide-react';
 
 interface CmsLessonEditorProps {
   initialLesson: VirtualLesson;
@@ -56,6 +56,91 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
     }));
   };
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setForm((prev) => ({ ...prev, customImageUrl: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddDefinition = () => {
+    setForm((prev) => ({
+      ...prev,
+      definitions: [
+        ...prev.definitions,
+        {
+          id: `def_${Date.now()}`,
+          termBn: 'নতুন শব্দ/সংজ্ঞা',
+          termEn: 'New Term',
+          meaningBn: 'সহজ বাংলা অর্থ লিখুন...',
+          meaningEn: 'Simple English definition...',
+        },
+      ],
+    }));
+  };
+
+  const handleAddExample = () => {
+    setForm((prev) => ({
+      ...prev,
+      examples: [
+        ...prev.examples,
+        {
+          id: `ex_${Date.now()}`,
+          titleBn: 'নতুন উদাহরণ',
+          titleEn: 'New Example',
+          detailBn: 'বাস্তব জীবনের উদাহরণ লিখুন...',
+          detailEn: 'Real-life example detail...',
+          visualEmoji: '🌟',
+        },
+      ],
+    }));
+  };
+
+  const handleAddTryItItem = () => {
+    setForm((prev) => ({
+      ...prev,
+      tryItActivity: {
+        ...prev.tryItActivity,
+        interactiveItems: [
+          ...prev.tryItActivity.interactiveItems,
+          {
+            id: `try_item_${Date.now()}`,
+            labelBn: 'নতুন কার্ড',
+            labelEn: 'New Card',
+            emoji: '🎯',
+            isCorrectMatch: false,
+            feedbackBn: 'আবার চেষ্টা করো!',
+            feedbackEn: 'Try again!',
+          },
+        ],
+      },
+    }));
+  };
+
+  const handleAddPracticeExercise = () => {
+    setForm((prev) => ({
+      ...prev,
+      practiceExercises: [
+        ...prev.practiceExercises,
+        {
+          id: `pe_${Date.now()}`,
+          questionBn: 'অনুশীলনীর প্রশ্ন লিখুন...',
+          questionEn: 'Write practice question...',
+          optionsBn: ['বিকল্প ১', 'বিকল্প ২', 'বিকল্প ৩'],
+          optionsEn: ['Option 1', 'Option 2', 'Option 3'],
+          correctIndex: 0,
+          feedbackBn: 'সাবাশ! সঠিক উত্তর!',
+          feedbackEn: 'Great job! Correct answer!',
+        },
+      ],
+    }));
+  };
+
   const handleAddQuizQuestion = () => {
     setForm((prev) => ({
       ...prev,
@@ -66,8 +151,8 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
           subjectId: prev.subjectId,
           lessonId: prev.id,
           type: 'mcq',
-          promptBn: 'নতুন প্রশ্ন লিখুন...',
-          promptEn: 'Enter new question...',
+          promptBn: 'নতুন কুইজ প্রশ্ন লিখুন...',
+          promptEn: 'Enter new quiz question...',
           optionsBn: ['বিকল্প ১', 'বিকল্প ২', 'বিকল্প ৩'],
           optionsEn: ['Option 1', 'Option 2', 'Option 3'],
           correctAnswerIndex: 0,
@@ -95,7 +180,7 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
             ভিজ্যুয়াল পাঠ সম্পাদক (Visual Lesson Editor)
           </h3>
           <p className="text-xs font-semibold text-amber-800">
-            কোনো কোড না লিখেই বাংলা/ইংরেজি পাঠ, কুইজ ও ছবি তৈরি বা সম্পাদনা করুন
+            কোনো কোড না লিখেই ১০-ধাপের সম্পূর্ণ পাঠ, উদাহরণ, অনুশীলনী, কুইজ ও ছবি তৈরি বা সম্পাদনা করুন
           </p>
         </div>
 
@@ -221,9 +306,9 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
             </div>
           </div>
 
-          {/* Titles & Age */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
+          {/* Titles, Icon, Age & Minutes */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div className="lg:col-span-2">
               <label className="block text-xs font-black text-slate-600 mb-1">বাংলা শিরোনাম *</label>
               <input
                 type="text"
@@ -233,7 +318,7 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
                 className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-bold"
               />
             </div>
-            <div>
+            <div className="lg:col-span-2">
               <label className="block text-xs font-black text-slate-600 mb-1">English Title *</label>
               <input
                 type="text"
@@ -241,6 +326,15 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
                 value={form.titleEn}
                 onChange={(e) => setForm({ ...form, titleEn: e.target.value })}
                 className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-bold"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-black text-slate-600 mb-1">আইকন (Emoji)</label>
+              <input
+                type="text"
+                value={form.icon}
+                onChange={(e) => setForm({ ...form, icon: e.target.value })}
+                className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-bold text-center"
               />
             </div>
             <div>
@@ -261,9 +355,19 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
                 className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-bold"
               />
             </div>
+            <div>
+              <label className="block text-xs font-black text-slate-600 mb-1">সময় (মিনিট)</label>
+              <input
+                type="number"
+                min={1}
+                value={form.estimatedMinutes}
+                onChange={(e) => setForm({ ...form, estimatedMinutes: Number(e.target.value) || 5 })}
+                className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-bold"
+              />
+            </div>
           </div>
 
-          {/* Objectives & Explanations */}
+          {/* 1. Objectives */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-black text-slate-600 mb-1">
@@ -299,6 +403,7 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
             </div>
           </div>
 
+          {/* 2. Explanations */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-black text-slate-600 mb-1">
@@ -326,7 +431,176 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
             </div>
           </div>
 
-          {/* Media: Illustration, Custom Image & Audio Narration */}
+          {/* Definitions Manager */}
+          <div className="space-y-3 bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-black text-emerald-950">
+                📌 গুরুত্বপূর্ণ সংজ্ঞা (Definitions: {form.definitions.length})
+              </h4>
+              <button
+                type="button"
+                onClick={handleAddDefinition}
+                className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black rounded-xl flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>সংজ্ঞা যোগ করুন</span>
+              </button>
+            </div>
+            {form.definitions.map((def, idx) => (
+              <div key={def.id} className="bg-white p-3 rounded-xl border border-emerald-200 grid grid-cols-1 sm:grid-cols-2 gap-2 relative">
+                <input
+                  type="text"
+                  placeholder="শব্দ/পরিভাষা (বাংলা)"
+                  value={def.termBn}
+                  onChange={(e) => {
+                    const next = [...form.definitions];
+                    next[idx] = { ...def, termBn: e.target.value };
+                    setForm({ ...form, definitions: next });
+                  }}
+                  className="p-2 rounded-lg border border-slate-200 text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  placeholder="Term (English)"
+                  value={def.termEn}
+                  onChange={(e) => {
+                    const next = [...form.definitions];
+                    next[idx] = { ...def, termEn: e.target.value };
+                    setForm({ ...form, definitions: next });
+                  }}
+                  className="p-2 rounded-lg border border-slate-200 text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  placeholder="অর্থ/সংজ্ঞা (বাংলা)"
+                  value={def.meaningBn}
+                  onChange={(e) => {
+                    const next = [...form.definitions];
+                    next[idx] = { ...def, meaningBn: e.target.value };
+                    setForm({ ...form, definitions: next });
+                  }}
+                  className="p-2 rounded-lg border border-slate-200 text-xs font-semibold"
+                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Meaning (English)"
+                    value={def.meaningEn}
+                    onChange={(e) => {
+                      const next = [...form.definitions];
+                      next[idx] = { ...def, meaningEn: e.target.value };
+                      setForm({ ...form, definitions: next });
+                    }}
+                    className="flex-1 p-2 rounded-lg border border-slate-200 text-xs font-semibold"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        definitions: prev.definitions.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 3. Examples Manager */}
+          <div className="space-y-3 bg-sky-50/50 p-4 rounded-2xl border border-sky-200">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-black text-sky-950">
+                ৩. উদাহরণসমূহ (Examples: {form.examples.length})
+              </h4>
+              <button
+                type="button"
+                onClick={handleAddExample}
+                className="px-3 py-1.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-black rounded-xl flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>উদাহরণ যোগ করুন</span>
+              </button>
+            </div>
+            {form.examples.map((ex, idx) => (
+              <div key={ex.id} className="bg-white p-3 rounded-xl border border-sky-200 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="উদাহরণের শিরোনাম (বাংলা)"
+                  value={ex.titleBn}
+                  onChange={(e) => {
+                    const next = [...form.examples];
+                    next[idx] = { ...ex, titleBn: e.target.value };
+                    setForm({ ...form, examples: next });
+                  }}
+                  className="p-2 rounded-lg border border-slate-200 text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  placeholder="Example Title (English)"
+                  value={ex.titleEn}
+                  onChange={(e) => {
+                    const next = [...form.examples];
+                    next[idx] = { ...ex, titleEn: e.target.value };
+                    setForm({ ...form, examples: next });
+                  }}
+                  className="p-2 rounded-lg border border-slate-200 text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  placeholder="বিস্তারিত উদাহরণ (বাংলা)"
+                  value={ex.detailBn}
+                  onChange={(e) => {
+                    const next = [...form.examples];
+                    next[idx] = { ...ex, detailBn: e.target.value };
+                    setForm({ ...form, examples: next });
+                  }}
+                  className="p-2 rounded-lg border border-slate-200 text-xs font-semibold"
+                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Detail (English)"
+                    value={ex.detailEn}
+                    onChange={(e) => {
+                      const next = [...form.examples];
+                      next[idx] = { ...ex, detailEn: e.target.value };
+                      setForm({ ...form, examples: next });
+                    }}
+                    className="flex-1 p-2 rounded-lg border border-slate-200 text-xs font-semibold"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Emoji"
+                    value={ex.visualEmoji || ''}
+                    onChange={(e) => {
+                      const next = [...form.examples];
+                      next[idx] = { ...ex, visualEmoji: e.target.value };
+                      setForm({ ...form, examples: next });
+                    }}
+                    className="w-12 p-2 rounded-lg border border-slate-200 text-center text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        examples: prev.examples.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 4. Media: Illustration, Image Upload & Audio Narration */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
             <div>
               <label className="block text-xs font-black text-slate-600 mb-1">বিল্ট-ইন ইলাস্ট্রেশন (SVG Preset)</label>
@@ -346,15 +620,22 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
             </div>
             <div>
               <label className="block text-xs font-black text-slate-600 mb-1">
-                কাস্টম ছবির URL (ঐচ্ছিক)
+                কাস্টম ছবির URL অথবা আপলোড (Image / Illustration)
               </label>
-              <input
-                type="url"
-                placeholder="https://..."
-                value={form.customImageUrl || ''}
-                onChange={(e) => setForm({ ...form, customImageUrl: e.target.value })}
-                className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold bg-white"
-              />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="https://... অথবা ছবি আপলোড করুন"
+                  value={form.customImageUrl || ''}
+                  onChange={(e) => setForm({ ...form, customImageUrl: e.target.value })}
+                  className="flex-1 p-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold bg-white"
+                />
+                <label className="px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-950 rounded-xl border border-amber-300 text-xs font-black flex items-center gap-1 cursor-pointer">
+                  <Upload className="w-4 h-4" />
+                  <span>আপলোড</span>
+                  <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                </label>
+              </div>
             </div>
             <div>
               <label className="block text-xs font-black text-slate-600 mb-1">অডিও বর্ণনা (বাংলা Read-Aloud)</label>
@@ -376,11 +657,47 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
             </div>
           </div>
 
-          {/* Islamic Arabic Content Section (for Islamic subject or optional) */}
+          {/* 5. Important Facts */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-black text-slate-600 mb-1">
+                ৫. গুরুত্বপূর্ণ তথ্য (বাংলা, প্রতি লাইনে একটি)
+              </label>
+              <textarea
+                rows={2}
+                value={form.importantFactsBn.join('\n')}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    importantFactsBn: e.target.value.split('\n').filter((s) => s.trim() !== ''),
+                  })
+                }
+                className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-black text-slate-600 mb-1">
+                Important Facts (English, one per line)
+              </label>
+              <textarea
+                rows={2}
+                value={form.importantFactsEn.join('\n')}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    importantFactsEn: e.target.value.split('\n').filter((s) => s.trim() !== ''),
+                  })
+                }
+                className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold"
+              />
+            </div>
+          </div>
+
+          {/* Islamic Arabic Content Section */}
           {(form.subjectId === 'islamic' || form.islamicContent) && (
             <div className="bg-teal-50 p-4 rounded-2xl border-2 border-teal-200 space-y-3">
               <h4 className="text-sm font-black text-teal-900">
-                🕌 ইসলাম শিক্ষা: বিশুদ্ধ আরবি, উচ্চারণ ও সূত্র
+                🕌 ইসলাম শিক্ষা: বিশুদ্ধ আরবি, বাংলা/ইংরেজি উচ্চারণ, অর্থ ও সূত্র
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
@@ -405,7 +722,7 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
                 />
                 <input
                   type="text"
-                  placeholder="Reference (e.g. Surah Al-Ikhlas 112:1)"
+                  placeholder="Reference (e.g. Surah Al-Ikhlas 112:1–4)"
                   value={form.islamicContent?.reference || ''}
                   onChange={(e) =>
                     setForm({
@@ -443,6 +760,25 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
                 />
                 <input
                   type="text"
+                  placeholder="English Transliteration / Pronunciation"
+                  value={form.islamicContent?.pronunciationEn || ''}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      islamicContent: {
+                        arabicText: form.islamicContent?.arabicText || '',
+                        pronunciationBn: form.islamicContent?.pronunciationBn || '',
+                        pronunciationEn: e.target.value,
+                        meaningBn: form.islamicContent?.meaningBn || '',
+                        meaningEn: form.islamicContent?.meaningEn || '',
+                        reference: form.islamicContent?.reference || '',
+                      },
+                    })
+                  }
+                  className="p-2.5 rounded-xl border border-teal-300 bg-white text-sm font-bold"
+                />
+                <input
+                  type="text"
                   placeholder="বাংলা অর্থ"
                   value={form.islamicContent?.meaningBn || ''}
                   onChange={(e) =>
@@ -460,11 +796,204 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
                   }
                   className="p-2.5 rounded-xl border border-teal-300 bg-white text-sm font-bold"
                 />
+                <input
+                  type="text"
+                  placeholder="English Meaning"
+                  value={form.islamicContent?.meaningEn || ''}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      islamicContent: {
+                        arabicText: form.islamicContent?.arabicText || '',
+                        pronunciationBn: form.islamicContent?.pronunciationBn || '',
+                        pronunciationEn: form.islamicContent?.pronunciationEn || '',
+                        meaningBn: form.islamicContent?.meaningBn || '',
+                        meaningEn: e.target.value,
+                        reference: form.islamicContent?.reference || '',
+                      },
+                    })
+                  }
+                  className="p-2.5 rounded-xl border border-teal-300 bg-white text-sm font-bold"
+                />
               </div>
             </div>
           )}
 
-          {/* Quiz Questions Manager */}
+          {/* 6. Try It Activity Manager */}
+          <div className="space-y-3 bg-indigo-50/50 p-4 rounded-2xl border border-indigo-200">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-black text-indigo-950">
+                ৬. নিজে চেষ্টা করি (Interactive Activity)
+              </h4>
+              <button
+                type="button"
+                onClick={handleAddTryItItem}
+                className="px-3 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-black rounded-xl flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>কার্ড যোগ করুন</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                placeholder="অ্যাক্টিভিটি প্রশ্ন (বাংলা)"
+                value={form.tryItActivity.promptBn}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    tryItActivity: { ...form.tryItActivity, promptBn: e.target.value },
+                  })
+                }
+                className="p-2 rounded-xl border border-indigo-200 bg-white text-xs font-bold"
+              />
+              <input
+                type="text"
+                placeholder="Activity Prompt (English)"
+                value={form.tryItActivity.promptEn}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    tryItActivity: { ...form.tryItActivity, promptEn: e.target.value },
+                  })
+                }
+                className="p-2 rounded-xl border border-indigo-200 bg-white text-xs font-bold"
+              />
+            </div>
+
+            {form.tryItActivity.interactiveItems.map((item, idx) => (
+              <div key={item.id} className="bg-white p-3 rounded-xl border border-indigo-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  placeholder="কার্ড লেখা (বাংলা)"
+                  value={item.labelBn}
+                  onChange={(e) => {
+                    const next = [...form.tryItActivity.interactiveItems];
+                    next[idx] = { ...item, labelBn: e.target.value };
+                    setForm({ ...form, tryItActivity: { ...form.tryItActivity, interactiveItems: next } });
+                  }}
+                  className="p-2 rounded-lg border border-slate-200 text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  placeholder="ফিডব্যাক (বাংলা)"
+                  value={item.feedbackBn}
+                  onChange={(e) => {
+                    const next = [...form.tryItActivity.interactiveItems];
+                    next[idx] = { ...item, feedbackBn: e.target.value };
+                    setForm({ ...form, tryItActivity: { ...form.tryItActivity, interactiveItems: next } });
+                  }}
+                  className="p-2 rounded-lg border border-slate-200 text-xs font-semibold"
+                />
+                <div className="flex items-center gap-2">
+                  <label className="flex items-center gap-1 text-xs font-black text-emerald-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(item.isCorrectMatch)}
+                      onChange={(e) => {
+                        const next = [...form.tryItActivity.interactiveItems];
+                        next[idx] = { ...item, isCorrectMatch: e.target.checked };
+                        setForm({ ...form, tryItActivity: { ...form.tryItActivity, interactiveItems: next } });
+                      }}
+                    />
+                    সঠিক উত্তর
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        tryItActivity: {
+                          ...form.tryItActivity,
+                          interactiveItems: form.tryItActivity.interactiveItems.filter((_, i) => i !== idx),
+                        },
+                      })
+                    }
+                    className="ml-auto p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 7. Practice Exercises Manager */}
+          <div className="space-y-3 bg-teal-50/50 p-4 rounded-2xl border border-teal-200">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-black text-teal-950">
+                ৭. অনুশীলনী প্রশ্ন (Practice Exercises: {form.practiceExercises.length})
+              </h4>
+              <button
+                type="button"
+                onClick={handleAddPracticeExercise}
+                className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-black rounded-xl flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>অনুশীলনী যোগ করুন</span>
+              </button>
+            </div>
+            {form.practiceExercises.map((pe, idx) => (
+              <div key={pe.id} className="bg-white p-3 rounded-xl border border-teal-200 space-y-2">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="অনুশীলনী প্রশ্ন (বাংলা)"
+                    value={pe.questionBn}
+                    onChange={(e) => {
+                      const next = [...form.practiceExercises];
+                      next[idx] = { ...pe, questionBn: e.target.value };
+                      setForm({ ...form, practiceExercises: next });
+                    }}
+                    className="flex-1 p-2 rounded-lg border border-slate-200 text-xs font-bold"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        practiceExercises: prev.practiceExercises.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    placeholder="বিকল্পগুলো কমা দিয়ে (যেমন: ক, খ, গ)"
+                    value={pe.optionsBn.join(', ')}
+                    onChange={(e) => {
+                      const opts = e.target.value.split(',').map((s) => s.trim());
+                      const next = [...form.practiceExercises];
+                      next[idx] = { ...pe, optionsBn: opts, optionsEn: opts };
+                      setForm({ ...form, practiceExercises: next });
+                    }}
+                    className="p-2 rounded-lg border border-slate-200 text-xs font-bold"
+                  />
+                  <select
+                    value={pe.correctIndex}
+                    onChange={(e) => {
+                      const next = [...form.practiceExercises];
+                      next[idx] = { ...pe, correctIndex: Number(e.target.value) };
+                      setForm({ ...form, practiceExercises: next });
+                    }}
+                    className="p-2 rounded-lg border border-slate-200 text-xs font-bold bg-emerald-50"
+                  >
+                    {pe.optionsBn.map((opt, oIdx) => (
+                      <option key={oIdx} value={oIdx}>
+                        সঠিক: {opt || `Option ${oIdx + 1}`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 8. Quiz Questions Manager */}
           <div className="space-y-3 bg-amber-50/50 p-4 rounded-2xl border border-amber-200">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-black text-amber-950">
@@ -526,16 +1055,31 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <input
                     type="text"
-                    placeholder="উত্তরসমূহ কমা দিয়ে (যেমন: ক, খ, গ)"
+                    placeholder="উত্তরসমূহ কমা দিয়ে (বাংলা)"
                     value={q.optionsBn.join(', ')}
                     onChange={(e) => {
                       const opts = e.target.value.split(',').map((s) => s.trim());
                       const next = [...form.quizQuestions];
-                      next[qIdx] = { ...q, optionsBn: opts, optionsEn: opts };
+                      next[qIdx] = { ...q, optionsBn: opts };
                       setForm({ ...form, quizQuestions: next });
                     }}
                     className="p-2 rounded-xl border border-slate-200 text-xs font-bold"
                   />
+                  <input
+                    type="text"
+                    placeholder="Options comma-separated (English)"
+                    value={q.optionsEn.join(', ')}
+                    onChange={(e) => {
+                      const opts = e.target.value.split(',').map((s) => s.trim());
+                      const next = [...form.quizQuestions];
+                      next[qIdx] = { ...q, optionsEn: opts };
+                      setForm({ ...form, quizQuestions: next });
+                    }}
+                    className="p-2 rounded-xl border border-slate-200 text-xs font-bold"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <select
                     value={q.correctAnswerIndex}
                     onChange={(e) => {
@@ -551,24 +1095,48 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
                       </option>
                     ))}
                   </select>
+                  <input
+                    type="text"
+                    placeholder="ইঙ্গিত / হিন্ট (বাংলা)"
+                    value={q.hintBn}
+                    onChange={(e) => {
+                      const next = [...form.quizQuestions];
+                      next[qIdx] = { ...q, hintBn: e.target.value };
+                      setForm({ ...form, quizQuestions: next });
+                    }}
+                    className="p-2 rounded-xl border border-slate-200 text-xs font-semibold"
+                  />
                 </div>
 
-                <input
-                  type="text"
-                  placeholder="সঠিক উত্তরের ব্যাখ্যা (বাংলা)"
-                  value={q.explanationBn}
-                  onChange={(e) => {
-                    const next = [...form.quizQuestions];
-                    next[qIdx] = { ...q, explanationBn: e.target.value };
-                    setForm({ ...form, quizQuestions: next });
-                  }}
-                  className="w-full p-2 rounded-xl border border-slate-200 text-xs font-semibold"
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    placeholder="সঠিক উত্তরের ব্যাখ্যা (বাংলা)"
+                    value={q.explanationBn}
+                    onChange={(e) => {
+                      const next = [...form.quizQuestions];
+                      next[qIdx] = { ...q, explanationBn: e.target.value };
+                      setForm({ ...form, quizQuestions: next });
+                    }}
+                    className="p-2 rounded-xl border border-slate-200 text-xs font-semibold"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Answer Explanation (English)"
+                    value={q.explanationEn}
+                    onChange={(e) => {
+                      const next = [...form.quizQuestions];
+                      next[qIdx] = { ...q, explanationEn: e.target.value };
+                      setForm({ ...form, quizQuestions: next });
+                    }}
+                    className="p-2 rounded-xl border border-slate-200 text-xs font-semibold"
+                  />
+                </div>
               </div>
             ))}
           </div>
 
-          {/* Summary */}
+          {/* 10. Summary, Outcomes & References */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-black text-slate-600 mb-1">১০. আজকের শেখা (সারাংশ - বাংলা)</label>
@@ -585,6 +1153,34 @@ export const CmsLessonEditor: React.FC<CmsLessonEditorProps> = ({
                 rows={2}
                 value={form.summaryEn}
                 onChange={(e) => setForm({ ...form, summaryEn: e.target.value })}
+                className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-black text-slate-600 mb-1">শিখনফল (বাংলা, প্রতি লাইনে একটি)</label>
+              <textarea
+                rows={2}
+                value={form.learningOutcomesBn.join('\n')}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    learningOutcomesBn: e.target.value.split('\n').filter((s) => s.trim() !== ''),
+                  })
+                }
+                className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-black text-slate-600 mb-1">তথ্যসূত্র (References, comma-separated)</label>
+              <textarea
+                rows={2}
+                value={form.references.join(', ')}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    references: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
+                  })
+                }
                 className="w-full p-2.5 rounded-xl border-2 border-slate-200 text-sm font-semibold"
               />
             </div>

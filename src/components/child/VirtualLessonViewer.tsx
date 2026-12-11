@@ -5,6 +5,7 @@ import { LessonIllustration } from './LessonIllustration';
 import { SmartQuizEngine } from '../common/SmartQuizEngine';
 import { Button } from '../common/Button';
 import { soundEffects } from '../../utils/soundEffects';
+import { firestoreService } from '../../services/firestoreService';
 import {
   Volume2,
   Square,
@@ -434,7 +435,15 @@ export const VirtualLessonViewer: React.FC<VirtualLessonViewerProps> = ({
           <SmartQuizEngine
             title={title}
             questions={lesson.quizQuestions}
-            onComplete={() => {}}
+            onComplete={(score, total) => {
+              firestoreService.recordQuizAttempt({
+                quizId: `quiz_${lesson.id}`,
+                subjectId: lesson.subjectId,
+                totalQuestions: total,
+                correctAnswers: score,
+                starsEarned: score,
+              });
+            }}
           />
         )}
       </section>

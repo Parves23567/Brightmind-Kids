@@ -23,6 +23,8 @@ import {
   RotateCcw,
   CheckCircle2,
   Globe,
+  Save,
+  Download,
 } from 'lucide-react';
 
 export const ParentCmsPage: React.FC = () => {
@@ -32,8 +34,10 @@ export const ParentCmsPage: React.FC = () => {
     chapters,
     lessons,
     addSubject,
+    updateSubject,
     toggleSubjectStatus,
     addChapter,
+    updateChapter,
     reorderChapter,
     toggleChapterStatus,
     addLesson,
@@ -48,6 +52,8 @@ export const ParentCmsPage: React.FC = () => {
   const [filterSubject, setFilterSubject] = useState<string>('all');
   const [editingLesson, setEditingLesson] = useState<VirtualLesson | null>(null);
   const [isCreatingNewLesson, setIsCreatingNewLesson] = useState(false);
+  const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
+  const [editingChapter, setEditingChapter] = useState<Chapter | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   // Quick Add Subject state
@@ -65,6 +71,23 @@ export const ParentCmsPage: React.FC = () => {
   const notify = (msg: string) => {
     setStatusMessage(msg);
     setTimeout(() => setStatusMessage(null), 3500);
+  };
+
+  const handleExportCurriculumJson = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      subjects,
+      chapters,
+      lessons,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `brightmind-virtual-curriculum-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify('সম্পূর্ণ ভার্চুয়াল কারিকুলাম ব্যাকআপ (JSON) ডাউনলোড হয়েছে!');
   };
 
   const createBlankLesson = (): VirtualLesson => {
@@ -287,7 +310,7 @@ export const ParentCmsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="primary"
             size="md"
@@ -299,6 +322,14 @@ export const ParentCmsPage: React.FC = () => {
           >
             নতুন পাঠ তৈরি করুন
           </Button>
+          <button
+            onClick={handleExportCurriculumJson}
+            className="p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer flex items-center gap-1.5 text-xs font-black"
+            title="কারিকুলাম ডাটাবেজ ব্যাকআপ (JSON)"
+          >
+            <Download className="w-4 h-4" />
+            <span className="hidden sm:inline">ব্যাকআপ</span>
+          </button>
           <button
             onClick={() => {
               resetToFactoryDefaults();
@@ -330,10 +361,10 @@ export const ParentCmsPage: React.FC = () => {
       </div>
 
       {/* CMS Management Tabs */}
-      <div className="flex gap-2 border-b border-slate-200 pb-3">
+      <div className="flex gap-2 overflow-x-auto border-b border-slate-200 pb-3 no-scrollbar">
         <button
           onClick={() => setActiveTab('lessons')}
-          className={`px-5 py-2.5 rounded-2xl font-black text-sm cursor-pointer transition flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-2xl font-black text-sm whitespace-nowrap cursor-pointer transition flex items-center gap-2 ${
             activeTab === 'lessons'
               ? 'bg-amber-400 text-amber-950 border-2 border-amber-300 shadow-xs'
               : 'bg-white text-slate-600 border-2 border-slate-200'
@@ -345,7 +376,7 @@ export const ParentCmsPage: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('chapters')}
-          className={`px-5 py-2.5 rounded-2xl font-black text-sm cursor-pointer transition flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-2xl font-black text-sm whitespace-nowrap cursor-pointer transition flex items-center gap-2 ${
             activeTab === 'chapters'
               ? 'bg-amber-400 text-amber-950 border-2 border-amber-300 shadow-xs'
               : 'bg-white text-slate-600 border-2 border-slate-200'
@@ -357,7 +388,7 @@ export const ParentCmsPage: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('subjects')}
-          className={`px-5 py-2.5 rounded-2xl font-black text-sm cursor-pointer transition flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-2xl font-black text-sm whitespace-nowrap cursor-pointer transition flex items-center gap-2 ${
             activeTab === 'subjects'
               ? 'bg-amber-400 text-amber-950 border-2 border-amber-300 shadow-xs'
               : 'bg-white text-slate-600 border-2 border-slate-200'
@@ -477,6 +508,61 @@ export const ParentCmsPage: React.FC = () => {
       {/* TAB 2: CHAPTERS */}
       {activeTab === 'chapters' && (
         <div className="space-y-6">
+          {/* Edit Existing Chapter Modal/Inline Card */}
+          {editingChapter && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                updateChapter(editingChapter);
+                setEditingChapter(null);
+                notify('অধ্যায়ের তথ্য সফলভাবে আপডেট করা হয়েছে!');
+              }}
+              className="bg-sky-50 rounded-3xl p-6 border-2 border-sky-300 space-y-3"
+            >
+              <h4 className="text-sm font-black text-sky-950">অধ্যায় সম্পাদনা করুন</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={editingChapter.titleBn}
+                  onChange={(e) => setEditingChapter({ ...editingChapter, titleBn: e.target.value })}
+                  className="p-2.5 rounded-xl border border-sky-200 bg-white text-sm font-bold"
+                  placeholder="অধ্যায়ের বাংলা শিরোনাম"
+                />
+                <input
+                  type="text"
+                  required
+                  value={editingChapter.titleEn}
+                  onChange={(e) => setEditingChapter({ ...editingChapter, titleEn: e.target.value })}
+                  className="p-2.5 rounded-xl border border-sky-200 bg-white text-sm font-bold"
+                  placeholder="English Chapter Title"
+                />
+                <input
+                  type="text"
+                  value={editingChapter.descriptionBn}
+                  onChange={(e) => setEditingChapter({ ...editingChapter, descriptionBn: e.target.value })}
+                  className="p-2.5 rounded-xl border border-sky-200 bg-white text-sm font-semibold"
+                  placeholder="বিবরণ (বাংলা)"
+                />
+                <input
+                  type="text"
+                  value={editingChapter.descriptionEn}
+                  onChange={(e) => setEditingChapter({ ...editingChapter, descriptionEn: e.target.value })}
+                  className="p-2.5 rounded-xl border border-sky-200 bg-white text-sm font-semibold"
+                  placeholder="Description (English)"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button type="button" variant="secondary" size="sm" onClick={() => setEditingChapter(null)}>
+                  বাতিল
+                </Button>
+                <Button type="submit" variant="primary" size="sm" icon={<Save className="w-4 h-4" />}>
+                  সংরক্ষণ
+                </Button>
+              </div>
+            </form>
+          )}
+
           {/* Add New Chapter Form */}
           <form
             onSubmit={handleAddChapter}
@@ -547,7 +633,7 @@ export const ParentCmsPage: React.FC = () => {
                     <p className="text-xs font-semibold text-slate-500">{chap.descriptionBn}</p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => reorderChapter(chap.id, 'up')}
                       className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 cursor-pointer"
@@ -559,6 +645,13 @@ export const ParentCmsPage: React.FC = () => {
                       className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 cursor-pointer"
                     >
                       <ArrowDown className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => setEditingChapter(chap)}
+                      className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-black cursor-pointer flex items-center gap-1"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>সম্পাদনা</span>
                     </button>
                     <button
                       onClick={() => toggleChapterStatus(chap.id, isPub ? 'draft' : 'published')}
@@ -579,6 +672,68 @@ export const ParentCmsPage: React.FC = () => {
       {/* TAB 3: SUBJECTS */}
       {activeTab === 'subjects' && (
         <div className="space-y-6">
+          {/* Edit Existing Subject Card */}
+          {editingSubject && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                updateSubject(editingSubject);
+                setEditingSubject(null);
+                notify('বিষয়ের তথ্য সফলভাবে আপডেট করা হয়েছে!');
+              }}
+              className="bg-sky-50 rounded-3xl p-6 border-2 border-sky-300 space-y-3"
+            >
+              <h4 className="text-sm font-black text-sky-950">বিষয় সম্পাদনা করুন ({editingSubject.titleBn})</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={editingSubject.titleBn}
+                  onChange={(e) => setEditingSubject({ ...editingSubject, titleBn: e.target.value })}
+                  className="p-2.5 rounded-xl border border-sky-200 bg-white text-sm font-bold"
+                  placeholder="বাংলা নাম"
+                />
+                <input
+                  type="text"
+                  required
+                  value={editingSubject.titleEn}
+                  onChange={(e) => setEditingSubject({ ...editingSubject, titleEn: e.target.value })}
+                  className="p-2.5 rounded-xl border border-sky-200 bg-white text-sm font-bold"
+                  placeholder="English Name"
+                />
+                <input
+                  type="text"
+                  value={editingSubject.icon}
+                  onChange={(e) => setEditingSubject({ ...editingSubject, icon: e.target.value })}
+                  className="p-2.5 rounded-xl border border-sky-200 bg-white text-sm font-bold text-center"
+                  placeholder="Emoji Icon"
+                />
+              </div>
+              <textarea
+                rows={2}
+                value={editingSubject.introductionBn}
+                onChange={(e) => setEditingSubject({ ...editingSubject, introductionBn: e.target.value })}
+                className="w-full p-2.5 rounded-xl border border-sky-200 bg-white text-sm font-semibold"
+                placeholder="বিষয়ের পরিচিতি (বাংলা)"
+              />
+              <textarea
+                rows={2}
+                value={editingSubject.introductionEn}
+                onChange={(e) => setEditingSubject({ ...editingSubject, introductionEn: e.target.value })}
+                className="w-full p-2.5 rounded-xl border border-sky-200 bg-white text-sm font-semibold"
+                placeholder="Subject Introduction (English)"
+              />
+              <div className="flex gap-2">
+                <Button type="button" variant="secondary" size="sm" onClick={() => setEditingSubject(null)}>
+                  বাতিল
+                </Button>
+                <Button type="submit" variant="primary" size="sm" icon={<Save className="w-4 h-4" />}>
+                  সংরক্ষণ
+                </Button>
+              </div>
+            </form>
+          )}
+
           <form
             onSubmit={handleAddSubject}
             className="bg-white rounded-3xl p-6 border-2 border-amber-200 shadow-xs space-y-4"
@@ -646,16 +801,25 @@ export const ParentCmsPage: React.FC = () => {
                     {statusBadge(sub.status)}
                   </div>
 
-                  <button
-                    onClick={() => toggleSubjectStatus(sub.id, isPub ? 'draft' : 'published')}
-                    className={`w-full py-2 rounded-xl text-xs font-black border cursor-pointer ${
-                      isPub
-                        ? 'bg-slate-100 text-slate-700 border-slate-200'
-                        : 'bg-emerald-500 text-white border-emerald-400'
-                    }`}
-                  >
-                    {isPub ? 'শিশু মোড থেকে লুকান (Unpublish)' : 'প্রকাশ করুন (Publish)'}
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setEditingSubject(sub)}
+                      className="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-black cursor-pointer flex items-center gap-1"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>সম্পাদনা</span>
+                    </button>
+                    <button
+                      onClick={() => toggleSubjectStatus(sub.id, isPub ? 'draft' : 'published')}
+                      className={`flex-1 py-2 rounded-xl text-xs font-black border cursor-pointer ${
+                        isPub
+                          ? 'bg-slate-100 text-slate-700 border-slate-200'
+                          : 'bg-emerald-500 text-white border-emerald-400'
+                      }`}
+                    >
+                      {isPub ? 'শিশু মোড থেকে লুকান' : 'প্রকাশ করুন'}
+                    </button>
+                  </div>
                 </div>
               );
             })}
